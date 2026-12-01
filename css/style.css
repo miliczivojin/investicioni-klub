@@ -137,13 +137,10 @@ h1 em{display:block;color:var(--accent-light)}
 /* PARTNERI */
 .partners{position:relative;padding-block:clamp(36px,5vw,64px) clamp(56px,6vw,88px)}
 .partners::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:160px;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,29,0) 0%,rgba(0,0,29,.55) 55%,var(--navy) 100%)}
-.logos{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(36px,5vw,64px) clamp(40px,6vw,88px);align-items:center;max-width:1000px;margin-inline:auto}
+.logos{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(36px,5vw,64px) clamp(40px,6vw,88px);align-items:center;max-width:780px;margin-inline:auto}
 .logos li{display:flex;align-items:center;justify-content:center;height:36px}
 .logos img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;opacity:.5;transition:opacity .45s var(--ease)}
 .logos li:hover img{opacity:1}
-.logos .wordmark{font:600 clamp(14px,1.4vw,17px)/1.1 var(--serif);text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.5);white-space:nowrap;transition:color .45s var(--ease)}
-.logos .wordmark i{font:500 .92em var(--inter);font-style:normal;padding-inline:.32em}
-.logos li:hover .wordmark{color:#fff}
 
 /* ABOUT */
 .about .t{grid-column:1/span 6}
@@ -358,10 +355,7 @@ h1 em{display:block;color:var(--accent-light)}
 .team .eyebrow + h2{margin-top:20px}
 .cards{display:grid;grid-template-columns:repeat(6,1fr);gap:64px 40px;margin-top:80px}
 .person{grid-column:span 2}
-.person:nth-child(1){grid-column:2/span 2}
-.person:nth-child(2){grid-column:4/span 2}
-.person:nth-child(6){grid-column:2/span 2}
-.person:nth-child(7){grid-column:4/span 2}
+@media (min-width:961px){.person:last-child:nth-child(3n+1){grid-column:3/span 2}}   /* poslednja kartica sama u redu: centrirana */
 .person .media{position:relative;aspect-ratio:4/5;border-radius:var(--r-card);overflow:hidden;isolation:isolate;margin-bottom:24px;background:#dfe3ea}
 .person .media img,.person .media .ph{width:100%;height:100%;object-fit:cover;object-position:50% 20%;transition:transform 1.4s var(--ease)}
 .person .media::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,29,.12) 0%,rgba(0,0,29,.28) 45%,rgba(0,0,29,.62) 100%);opacity:0;transition:opacity .9s var(--ease)}
@@ -585,8 +579,8 @@ footer{background:var(--navy);color:#fff;padding-block:100px 40px;overflow-x:cli
   .burger{display:block}
   .logos{grid-template-columns:repeat(2,1fr);gap:36px 40px}
   .logos li{height:32px}
-  .logos .wordmark{font-size:14px}
-  .head12,.benefits .top{display:flex;flex-direction:column;gap:24px}
+  .logos li:last-child:nth-child(odd){grid-column:1/-1}
+    .head12,.benefits .top{display:flex;flex-direction:column;gap:24px}
   .team .eyebrow{padding-top:0}
   .panel,.row,.row.rev,.faqbox,.fg,.fl .top{grid-template-columns:1fr}
   .row .vis,.row.rev .vis{order:0}
@@ -602,8 +596,8 @@ footer{background:var(--navy);color:#fff;padding-block:100px 40px;overflow-x:cli
 
   /* Tim: 2 kolone */
   .cards{grid-template-columns:1fr 1fr;gap:48px 16px;margin-top:48px}
-  .person,.person:nth-child(1),.person:nth-child(2),.person:nth-child(6),.person:nth-child(7){grid-column:auto}
-  .person:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 8px);justify-self:center}
+  .person{grid-column:auto}
+  .person:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 8px);margin-inline:auto}
   .fm a{display:inline-block;padding-block:6px}
 
   /* Proces: vertikalna linija kroz korake */
