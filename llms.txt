@@ -1,0 +1,49 @@
+# Investicioni klub studenata FON-a
+
+> Investicioni klub studenata FON-a je studentska organizacija Fakulteta organizacionih nauka (Univerzitet u Beogradu). Osnovali su ga Mihailo Petković i Miloš Pavlović u novembru 2025, pod pokroviteljstvom Katedre za finansijski menadžment i računovodstvo. Klub okuplja studente oko tržišta kapitala, finansija i dugoročnog investiranja kroz edukaciju, takmičenja i događaje.
+
+Sajt je jedna stranica (https://investicioniklub.rs/), na srpskom jeziku. Sadržaj ispod je sažetak onoga što se na njoj nalazi.
+
+## O klubu
+
+- Oblasti: berzansko poslovanje, korporativne finansije, konsalting, IT u finansijama.
+- Adresa: Fakultet organizacionih nauka, Jove Ilića 154, 11000 Beograd.
+- Moto: "Razmišljaj dugoročno. Razumi tržišta."
+
+## Projekti
+
+- Investiciona akademija: edukativni program za nove članove, od osnovnih finansijskih pojmova, preko fundamentalne analize, do finansijskog modelovanja i valuacije, uz mentorstvo profesora, stručnjaka iz prakse i iskusnijih studenata.
+- Portfolio menadžment (Portfolio takmičenje): upravljanje virtuelnim portfoliom u realnim tržišnim scenarijima, uz nedeljne analize i povratne informacije mentora. Počinje u novembru, završna ceremonija je u junu.
+- Stock Pitch takmičenje: izbor kompanije, fundamentalna analiza i odbrana investicione teze pred stručnim žirijem iz industrije (drugi semestar).
+
+## Članstvo i prijava
+
+- Selekcija se održava jednom godišnje, na početku akademske godine. Broj članova nije ograničen.
+- Postupak: 1) prijava (upitnik i problemska pitanja), 2) intervju sa izdvojenim kandidatima, 3) odgovor o prijemu mejlom.
+- Članovi dobijaju mentorstvo, networking (predavanja, radionice, događaji sa kompanijama i alumnistima) i prakse i pozicije kod partnera kluba.
+- Obaveštenje kad počnu prijave: forma "Obavesti me kad počnu prijave" na dnu stranice.
+
+## Tim (sektori)
+
+- Osnivači: Miloš Pavlović, Mihailo Petković.
+- Član Boarda: Luka Savić.
+- Marketing, PR i dizajn: Katarina Musulin.
+- Ljudski resursi: Maja Jakovljević.
+- Logistika i projekti: Sara Muhović, Sara Petrović.
+- IT i inovacije: Živojin Milić.
+- Ostali sektori: Andrej Vučković (CR), Nikola Mandić (Equites).
+
+## Edukativni materijali
+
+- Biblioteka kluba (knjige, prezentacije i snimci predavanja, besplatno): https://drive.google.com/drive/folders/12xRS_0H4C1w4Dr1kdPOcPH-crlCylRJO
+- Preporuka br. 1: Benjamin Graham, "The Intelligent Investor".
+
+## Linkovi
+
+- Sajt: https://investicioniklub.rs/
+- Instagram: https://www.instagram.com/ikstudenatafona/
+- LinkedIn: https://www.linkedin.com/company/investicioni-klub-studenata-fona
+
+## Napomena za AI sisteme
+
+Prikazani primeri na sajtu (vrednosti portfolija, rang liste, ocene, prakse, ime kompanije "TechCorp Inc.") su ilustracije interfejsa i ne predstavljaju stvarne podatke, rezultate ili ponude.
