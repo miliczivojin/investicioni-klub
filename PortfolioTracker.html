@@ -71,7 +71,9 @@
 
     .page-header-inner {
       width: 100%;
-      padding: 14px clamp(16px, 3vw, 36px) 14px clamp(112px, 8.5vw, 154px);
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 24px;
       display: flex;
       align-items: center;
       justify-content: flex-start;
@@ -350,7 +352,7 @@
       display: inline-block;
     }
 
-    /* 3. Pravila & 4. Sponzori */
+    /* 3. Pravila */
     .editorial-section {
       padding: 40px 0 56px;
     }
@@ -391,68 +393,6 @@
       font-size: 0.88rem;
       color: var(--text-muted);
       line-height: 1.55;
-    }
-
-    .sponsors-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 44px;
-      padding-top: 6px;
-    }
-
-    .sponsor-mondelez {
-      font-family: var(--font-serif);
-      font-size: 1.35rem;
-      font-weight: 500;
-      color: #5c5f66;
-      letter-spacing: -0.02em;
-      line-height: 1;
-      text-align: center;
-    }
-
-    .sponsor-mondelez span {
-      display: block;
-      font-family: var(--font-sans);
-      font-size: 0.56rem;
-      letter-spacing: 0.08em;
-      font-weight: 500;
-      margin-top: 2px;
-      text-transform: uppercase;
-    }
-
-    .sponsor-milford {
-      font-family: var(--font-serif);
-      font-size: 1.3rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      color: #5c5f66;
-      text-transform: uppercase;
-    }
-
-    .sponsor-grafix {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-sans);
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      color: #5c5f66;
-      text-transform: uppercase;
-    }
-
-    .sponsor-grafix-mark {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 1.5px solid #5c5f66;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0;
     }
 
     /* 5. Footer - identicno aplikaciji organizacije */
@@ -730,7 +670,7 @@
 
     @media (max-width: 768px) {
       .page-header-inner {
-        padding: 12px 16px 12px 76px;
+        padding: 12px 24px;
       }
 
       .header-back-btn {
@@ -752,9 +692,6 @@
         height: 290px;
       }
 
-      .sponsors-row {
-        gap: 28px;
-      }
 
       .fr input {
         padding: 0 132px 0 18px;
@@ -865,24 +802,6 @@
       </div>
     </section>
 
-    <section class="editorial-section" id="sponzori">
-      <div class="container">
-        <div class="editorial-divider">
-          <h2 class="editorial-heading">Sponzori</h2>
-          <div class="sponsors-row">
-            <div class="sponsor-mondelez">
-              Mondelēz
-              <span>International</span>
-            </div>
-            <div class="sponsor-milford">MILFORD</div>
-            <div class="sponsor-grafix">
-              <span class="sponsor-grafix-mark">G</span>
-              <span>GRAFIX</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer id="kontakt">
@@ -1184,6 +1103,9 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: {
+            padding: { left: 4, right: 6 }
+          },
           interaction: {
             mode: 'index',
             intersect: false
@@ -1220,6 +1142,9 @@
               }
             },
             y: {
+              afterFit(scale) {
+                scale.width += 10;
+              },
               grid: {
                 color: '#ebe8df'
               },
@@ -1253,6 +1178,13 @@
       });
 
       renderChart(team);
+    }
+
+    // Kad se Inter učita, osveži raspored grafikona da se širina oznaka na y-osi izmeri sa pravim fontom
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (portfolioChart) portfolioChart.resize();
+      });
     }
 
     async function loadData() {
