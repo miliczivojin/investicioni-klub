@@ -274,10 +274,6 @@
       gap: 10px;
     }
 
-    .select-label {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
 
     .team-select {
       font-family: var(--font-sans);
@@ -753,7 +749,6 @@
         <div class="chart-header">
           <h2 class="chart-title">Kretanje portfolija</h2>
           <div class="select-wrap">
-            <label for="team-select" class="select-label">Izaberi tim:</label>
             <select id="team-select" class="team-select" aria-label="Izaberi tim za prikaz na grafikonu"></select>
           </div>
         </div>
@@ -863,12 +858,14 @@
 
   <script>
    const FALLBACK_DATA = {
-      poslednjeAzuriranje: '17. dec 2026.',
-      meseci: ['Dec 2026', 'Jan 2027', 'Feb 2027', 'Mar 2027', 'Apr 2027', 'Maj 2027', 'Jun 2027'],
+      // Grafikon ide od 18. decembra do poslednjeg unetog datuma.
+      // Novi unos: dodaj datum u 'datumi' i po jednu vrednost na kraj niza 'prinosi' kod S&P 500 i svih timova.
+      poslednjeAzuriranje: '18. dec 2026.',
+      datumi: ['18. dec'],
       pocetniKapital: 1000000,
       sp500: {
         naziv: 'S&P 500',
-        prinosi: [0.0, 0.35, 0.65, 0.25, 0.6, 0.9, 1.10]
+        prinosi: [0.0]
       },
       timovi: [
         {
@@ -878,7 +875,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'bankruptmanagers',
@@ -887,7 +884,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'big-honey',
@@ -896,7 +893,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'baba-vanga-capital',
@@ -905,7 +902,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'stonks',
@@ -914,7 +911,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'nevesinjska-puska',
@@ -923,7 +920,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'snc-invest-sve-na-crveno',
@@ -932,7 +929,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'moneyfast',
@@ -941,7 +938,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'tim11',
@@ -950,7 +947,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'yield-hunters',
@@ -959,7 +956,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         }
       ]
     };
@@ -1051,15 +1048,26 @@
       });
     }
 
+    function chartSeries(team) {
+      const labels = appData.datumi || appData.meseci || [];
+      const n = Math.min(labels.length, team.prinosi.length, appData.sp500.prinosi.length);
+      return {
+        labels: labels.slice(0, n),
+        team: team.prinosi.slice(0, n),
+        sp: appData.sp500.prinosi.slice(0, n)
+      };
+    }
+
     function renderChart(team) {
       const ctx = document.getElementById('portfolioChart').getContext('2d');
       document.getElementById('legend-team-name').textContent = team.naziv;
 
+      const series = chartSeries(team);
       if (portfolioChart) {
-        portfolioChart.data.labels = appData.meseci;
+        portfolioChart.data.labels = series.labels;
         portfolioChart.data.datasets[0].label = team.naziv;
-        portfolioChart.data.datasets[0].data = team.prinosi;
-        portfolioChart.data.datasets[1].data = appData.sp500.prinosi;
+        portfolioChart.data.datasets[0].data = series.team;
+        portfolioChart.data.datasets[1].data = series.sp;
         portfolioChart.update();
         return;
       }
@@ -1067,11 +1075,11 @@
       portfolioChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: appData.meseci,
+          labels: series.labels,
           datasets: [
             {
               label: team.naziv,
-              data: team.prinosi,
+              data: series.team,
               borderColor: '#2d6a4f',
               backgroundColor: 'rgba(45, 106, 79, 0.08)',
               borderWidth: 2.5,
@@ -1085,7 +1093,7 @@
             },
             {
               label: 'S&P 500',
-              data: appData.sp500.prinosi,
+              data: series.sp,
               borderColor: '#6b6b76',
               backgroundColor: 'transparent',
               borderWidth: 2,
