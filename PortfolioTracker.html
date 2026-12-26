@@ -1066,16 +1066,29 @@
       };
     }
 
+    // Boja linije tima po trenutnom stanju: ispod nule crveno, inače zeleno
+    function teamColors(values) {
+      const last = values.length ? values[values.length - 1] : 0;
+      return last < 0
+        ? { line: '#b54747', fill: 'rgba(181, 71, 71, 0.08)' }
+        : { line: '#2d6a4f', fill: 'rgba(45, 106, 79, 0.08)' };
+    }
+
     function renderChart(team) {
       const ctx = document.getElementById('portfolioChart').getContext('2d');
       document.getElementById('legend-team-name').textContent = team.naziv;
       document.getElementById('legend-team-value').textContent = fmtUsd(teamValue(team));
 
       const series = chartSeries(team);
+      const colors = teamColors(series.team);
+      document.querySelector('.legend-line-solid').style.backgroundColor = colors.line;
       if (portfolioChart) {
         portfolioChart.data.labels = series.labels;
         portfolioChart.data.datasets[0].label = team.naziv;
         portfolioChart.data.datasets[0].data = series.team;
+        portfolioChart.data.datasets[0].borderColor = colors.line;
+        portfolioChart.data.datasets[0].backgroundColor = colors.fill;
+        portfolioChart.data.datasets[0].pointBackgroundColor = colors.line;
         portfolioChart.data.datasets[1].data = series.sp;
         portfolioChart.update();
         return;
@@ -1089,14 +1102,14 @@
             {
               label: team.naziv,
               data: series.team,
-              borderColor: '#2d6a4f',
-              backgroundColor: 'rgba(45, 106, 79, 0.08)',
+              borderColor: colors.line,
+              backgroundColor: colors.fill,
               borderWidth: 2.5,
               tension: 0.25,
               fill: true,
               pointRadius: 4,
               pointHoverRadius: 6,
-              pointBackgroundColor: '#2d6a4f',
+              pointBackgroundColor: colors.line,
               pointBorderColor: '#ffffff',
               pointBorderWidth: 1.5
             },
