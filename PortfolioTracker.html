@@ -71,7 +71,9 @@
 
     .page-header-inner {
       width: 100%;
-      padding: 14px clamp(16px, 3vw, 36px) 14px clamp(112px, 8.5vw, 154px);
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 24px;
       display: flex;
       align-items: center;
       justify-content: flex-start;
@@ -272,10 +274,6 @@
       gap: 10px;
     }
 
-    .select-label {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
 
     .team-select {
       font-family: var(--font-sans);
@@ -350,14 +348,12 @@
       display: inline-block;
     }
 
-    /* 3. Pravila & 4. Sponzori */
+    /* 3. Pravila */
     .editorial-section {
       padding: 40px 0 56px;
     }
 
     .editorial-divider {
-      border-top: 1px solid var(--border-strong);
-      padding-top: 32px;
       display: grid;
       grid-template-columns: 1fr 2fr;
       gap: 32px;
@@ -391,68 +387,6 @@
       font-size: 0.88rem;
       color: var(--text-muted);
       line-height: 1.55;
-    }
-
-    .sponsors-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 44px;
-      padding-top: 6px;
-    }
-
-    .sponsor-mondelez {
-      font-family: var(--font-serif);
-      font-size: 1.35rem;
-      font-weight: 500;
-      color: #5c5f66;
-      letter-spacing: -0.02em;
-      line-height: 1;
-      text-align: center;
-    }
-
-    .sponsor-mondelez span {
-      display: block;
-      font-family: var(--font-sans);
-      font-size: 0.56rem;
-      letter-spacing: 0.08em;
-      font-weight: 500;
-      margin-top: 2px;
-      text-transform: uppercase;
-    }
-
-    .sponsor-milford {
-      font-family: var(--font-serif);
-      font-size: 1.3rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      color: #5c5f66;
-      text-transform: uppercase;
-    }
-
-    .sponsor-grafix {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-sans);
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      color: #5c5f66;
-      text-transform: uppercase;
-    }
-
-    .sponsor-grafix-mark {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 1.5px solid #5c5f66;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0;
     }
 
     /* 5. Footer - identicno aplikaciji organizacije */
@@ -730,7 +664,7 @@
 
     @media (max-width: 768px) {
       .page-header-inner {
-        padding: 12px 16px 12px 76px;
+        padding: 12px 24px;
       }
 
       .header-back-btn {
@@ -750,10 +684,6 @@
 
       .chart-canvas-wrap {
         height: 290px;
-      }
-
-      .sponsors-row {
-        gap: 28px;
       }
 
       .fr input {
@@ -791,7 +721,7 @@
       <div class="container">
         <div class="ranking-header">
           <h1 class="ranking-title">Rang lista timova</h1>
-          <div class="date-label" id="date-badge">Stanje na dan 17. dec 2026.</div>
+          <div class="date-label" id="date-badge">Stanje na dan 31. dec 2026.</div>
         </div>
 
         <div class="table-wrap">
@@ -816,7 +746,6 @@
         <div class="chart-header">
           <h2 class="chart-title">Kretanje portfolija</h2>
           <div class="select-wrap">
-            <label for="team-select" class="select-label">Izaberi tim:</label>
             <select id="team-select" class="team-select" aria-label="Izaberi tim za prikaz na grafikonu"></select>
           </div>
         </div>
@@ -837,7 +766,7 @@
                 <span>S&amp;P 500 (benchmark)</span>
               </span>
             </div>
-            <span>Početni kapital: <strong>1.000.000 USD</strong></span>
+            <span>Stanje: <strong id="legend-team-value">1.000.000 USD</strong></span>
           </div>
         </div>
       </div>
@@ -865,24 +794,6 @@
       </div>
     </section>
 
-    <section class="editorial-section" id="sponzori">
-      <div class="container">
-        <div class="editorial-divider">
-          <h2 class="editorial-heading">Sponzori</h2>
-          <div class="sponsors-row">
-            <div class="sponsor-mondelez">
-              Mondelēz
-              <span>International</span>
-            </div>
-            <div class="sponsor-milford">MILFORD</div>
-            <div class="sponsor-grafix">
-              <span class="sponsor-grafix-mark">G</span>
-              <span>GRAFIX</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer id="kontakt">
@@ -944,12 +855,14 @@
 
   <script>
    const FALLBACK_DATA = {
-      poslednjeAzuriranje: '17. dec 2026.',
-      meseci: ['Dec 2026', 'Jan 2027', 'Feb 2027', 'Mar 2027', 'Apr 2027', 'Maj 2027', 'Jun 2027'],
+      // Grafikon ide od 18. decembra do poslednjeg unetog datuma.
+      // Novi unos: dodaj datum u 'datumi' i po jednu vrednost na kraj niza 'prinosi' kod S&P 500 i svih timova.
+      poslednjeAzuriranje: '31. dec 2026.',
+      datumi: ['18. dec'],
       pocetniKapital: 1000000,
       sp500: {
         naziv: 'S&P 500',
-        prinosi: [0.0, 0.35, 0.65, 0.25, 0.6, 0.9, 1.10]
+        prinosi: [0.0]
       },
       timovi: [
         {
@@ -959,7 +872,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'bankruptmanagers',
@@ -968,7 +881,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'big-honey',
@@ -977,7 +890,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'baba-vanga-capital',
@@ -986,7 +899,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'stonks',
@@ -995,7 +908,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'nevesinjska-puska',
@@ -1004,7 +917,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'snc-invest-sve-na-crveno',
@@ -1013,7 +926,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'moneyfast',
@@ -1022,7 +935,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'tim11',
@@ -1031,7 +944,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         },
         {
           id: 'yield-hunters',
@@ -1040,7 +953,7 @@
           vrednost: 1000000,
           prinosUkupno: 0.0,
           naspramSp: 0.0,
-          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          prinosi: [0.0]
         }
       ]
     };
@@ -1062,6 +975,17 @@
         maximumFractionDigits: 0
       }).format(Math.round(v));
       return `${formatted} USD`;
+    }
+
+    // Trenutna vrednost portfolija tima (isti obračun za rang listu i za stanje ispod grafikona)
+    function teamValue(team) {
+      if (typeof team.vrednost === 'number') return team.vrednost;
+      const baseCap = appData.pocetniKapital || 1000000;
+      const totalPct =
+        typeof team.prinosUkupno === 'number'
+          ? team.prinosUkupno
+          : (team.prinosi[team.prinosi.length - 1] ?? 0);
+      return baseCap * (1 + totalPct / 100);
     }
 
     function renderLeaderboard(sortedTeams) {
@@ -1132,15 +1056,40 @@
       });
     }
 
+    function chartSeries(team) {
+      const labels = appData.datumi || appData.meseci || [];
+      const n = Math.min(labels.length, team.prinosi.length, appData.sp500.prinosi.length);
+      return {
+        labels: labels.slice(0, n),
+        team: team.prinosi.slice(0, n),
+        sp: appData.sp500.prinosi.slice(0, n)
+      };
+    }
+
+    // Boja linije tima po trenutnom stanju: ispod nule crveno, inače zeleno
+    function teamColors(values) {
+      const last = values.length ? values[values.length - 1] : 0;
+      return last < 0
+        ? { line: '#b54747', fill: 'rgba(181, 71, 71, 0.08)' }
+        : { line: '#2d6a4f', fill: 'rgba(45, 106, 79, 0.08)' };
+    }
+
     function renderChart(team) {
       const ctx = document.getElementById('portfolioChart').getContext('2d');
       document.getElementById('legend-team-name').textContent = team.naziv;
+      document.getElementById('legend-team-value').textContent = fmtUsd(teamValue(team));
 
+      const series = chartSeries(team);
+      const colors = teamColors(series.team);
+      document.querySelector('.legend-line-solid').style.backgroundColor = colors.line;
       if (portfolioChart) {
-        portfolioChart.data.labels = appData.meseci;
+        portfolioChart.data.labels = series.labels;
         portfolioChart.data.datasets[0].label = team.naziv;
-        portfolioChart.data.datasets[0].data = team.prinosi;
-        portfolioChart.data.datasets[1].data = appData.sp500.prinosi;
+        portfolioChart.data.datasets[0].data = series.team;
+        portfolioChart.data.datasets[0].borderColor = colors.line;
+        portfolioChart.data.datasets[0].backgroundColor = colors.fill;
+        portfolioChart.data.datasets[0].pointBackgroundColor = colors.line;
+        portfolioChart.data.datasets[1].data = series.sp;
         portfolioChart.update();
         return;
       }
@@ -1148,25 +1097,25 @@
       portfolioChart = new Chart(ctx, {
         type: 'line',
         data: {
-          labels: appData.meseci,
+          labels: series.labels,
           datasets: [
             {
               label: team.naziv,
-              data: team.prinosi,
-              borderColor: '#2d6a4f',
-              backgroundColor: 'rgba(45, 106, 79, 0.08)',
+              data: series.team,
+              borderColor: colors.line,
+              backgroundColor: colors.fill,
               borderWidth: 2.5,
               tension: 0.25,
               fill: true,
               pointRadius: 4,
               pointHoverRadius: 6,
-              pointBackgroundColor: '#2d6a4f',
+              pointBackgroundColor: colors.line,
               pointBorderColor: '#ffffff',
               pointBorderWidth: 1.5
             },
             {
               label: 'S&P 500',
-              data: appData.sp500.prinosi,
+              data: series.sp,
               borderColor: '#6b6b76',
               backgroundColor: 'transparent',
               borderWidth: 2,
@@ -1184,6 +1133,9 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: {
+            padding: { left: 4, right: 6 }
+          },
           interaction: {
             mode: 'index',
             intersect: false
@@ -1220,6 +1172,9 @@
               }
             },
             y: {
+              afterFit(scale) {
+                scale.width += 10;
+              },
               grid: {
                 color: '#ebe8df'
               },
@@ -1227,10 +1182,13 @@
                 display: false
               },
               ticks: {
+                maxTicksLimit: 7,
                 color: '#6b6b76',
                 font: { family: 'Inter, sans-serif', size: 12 },
                 callback(value) {
-                  return `${value >= 0 ? '+' : ''}${String(value).replace('.', ',')} %`;
+                  // zaokruži na najviše 2 decimale (Chart.js daje oblike tipa -0.2000000000000002)
+                  const v = Math.round(value * 100) / 100;
+                  return `${v >= 0 ? '+' : ''}${String(v).replace('.', ',')} %`;
                 }
               }
             }
@@ -1253,6 +1211,13 @@
       });
 
       renderChart(team);
+    }
+
+    // Kad se Inter učita, osveži raspored grafikona da se širina oznaka na y-osi izmeri sa pravim fontom
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (portfolioChart) portfolioChart.resize();
+      });
     }
 
     async function loadData() {
