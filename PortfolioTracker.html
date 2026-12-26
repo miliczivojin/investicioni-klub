@@ -1172,10 +1172,13 @@
                 display: false
               },
               ticks: {
+                maxTicksLimit: 7,
                 color: '#6b6b76',
                 font: { family: 'Inter, sans-serif', size: 12 },
                 callback(value) {
-                  return `${value >= 0 ? '+' : ''}${String(value).replace('.', ',')} %`;
+                  // zaokruži na najviše 2 decimale (Chart.js daje oblike tipa -0.2000000000000002)
+                  const v = Math.round(value * 100) / 100;
+                  return `${v >= 0 ? '+' : ''}${String(v).replace('.', ',')} %`;
                 }
               }
             }
