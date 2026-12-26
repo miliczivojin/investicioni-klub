@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Tracker - Rang lista timova</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #f8f7f3;
+      --text-primary: #00001d;
+      --text-muted: #6b6b76;
+      --border-hairline: #d8d5cc;
+      --border-strong: #00001d;
+      --positive: #2d6a4f;
+      --negative: #b54747;
+      --leader: #3a7d5c;
+      --navy: #00001d;
+      --accent: #2fd4a4;
+      --accent-light: #8ceed2;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header sa dugmetom Nazad na oznacenoj poziciji */
+    .page-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(248, 247, 243, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(216, 213, 204, 0.55);
+    }
+
+    .page-header-inner {
+      width: 100%;
+      padding: 14px clamp(16px, 3vw, 36px) 14px clamp(112px, 8.5vw, 154px);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .header-back-btn {
+      position: static;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 20px;
+      border-radius: 980px;
+      background: var(--accent);
+      color: var(--navy);
+      font: 600 14.5px/1 var(--font-sans);
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: background 0.25s ease, transform 0.16s ease;
+    }
+
+    .header-back-btn:hover {
+      background: var(--accent-light);
+    }
+
+    .header-back-btn:active {
+      transform: scale(0.97);
+    }
+
+    .header-back-btn:focus-visible {
+      outline: 2px solid var(--navy);
+      outline-offset: 2px;
+    }
+
+    .header-back-btn svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      display: block;
+    }
+
+    /* 1. Rang lista timova */
+    .ranking-section {
+      padding: 40px 0 48px;
+    }
+
+    .ranking-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .ranking-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4vw, 3rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .date-label {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      padding-bottom: 4px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+    }
+
+    thead th {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: left;
+      padding: 12px 10px 14px;
+      border-bottom: 1px solid var(--border-strong);
+      letter-spacing: 0.01em;
+    }
+
+    thead th.num,
+    tbody td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr.team-row {
+      border-bottom: 1px solid var(--border-hairline);
+      cursor: pointer;
+      transition: background-color 0.18s ease;
+    }
+
+    tbody tr.team-row:hover {
+      background-color: rgba(0, 0, 29, 0.025);
+    }
+
+    tbody tr.team-row.active-row {
+      background-color: rgba(45, 106, 79, 0.06);
+    }
+
+    tbody td {
+      padding: 18px 10px;
+      vertical-align: middle;
+      font-size: 0.94rem;
+    }
+
+    .rank-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rank-num {
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      min-width: 14px;
+    }
+
+    .rank-delta {
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      letter-spacing: 0.01em;
+    }
+
+    .rank-delta.up {
+      color: var(--positive);
+    }
+
+    .rank-delta.down {
+      color: var(--negative);
+    }
+
+    .team-name {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .team-name.leader-name {
+      color: var(--leader);
+    }
+
+    .val-pos {
+      color: var(--positive);
+      font-weight: 500;
+    }
+
+    .val-neg {
+      color: var(--negative);
+      font-weight: 500;
+    }
+
+    /* 2. Grafikon */
+    .chart-section {
+      padding: 40px 0 64px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .chart-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 3vw, 2.2rem);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+    }
+
+    .select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .select-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .team-select {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      background-color: #ffffff;
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 9px 36px 9px 14px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .team-select:hover,
+    .team-select:focus {
+      border-color: var(--text-primary);
+    }
+
+    .chart-card {
+      background-color: #ffffff;
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 24px 20px 18px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+    }
+
+    .chart-legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+    }
+
+    .legend-line-solid {
+      width: 22px;
+      height: 2px;
+      background-color: var(--positive);
+      display: inline-block;
+    }
+
+    .legend-line-dashed {
+      width: 22px;
+      height: 0;
+      border-top: 2px dashed var(--text-muted);
+      display: inline-block;
+    }
+
+    /* 3. Pravila & 4. Sponzori */
+    .editorial-section {
+      padding: 40px 0 56px;
+    }
+
+    .editorial-divider {
+      border-top: 1px solid var(--border-strong);
+      padding-top: 32px;
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .editorial-heading {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      max-width: 560px;
+    }
+
+    .rule-item h3 {
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .rule-item p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .sponsors-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 44px;
+      padding-top: 6px;
+    }
+
+    .sponsor-mondelez {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: #5c5f66;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .sponsor-mondelez span {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.56rem;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    .sponsor-milford {
+      font-family: var(--font-serif);
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #5c5f66;
+      text-transform: uppercase;
+    }
+
+    .sponsor-grafix {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #5c5f66;
+      text-transform: uppercase;
+    }
+
+    .sponsor-grafix-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid #5c5f66;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    /* 5. Footer - identicno aplikaciji organizacije */
+    footer#kontakt {
+      margin-top: auto;
+      background: var(--navy);
+      color: #fff;
+      padding-block: 100px 40px;
+      overflow-x: clip;
+    }
+
+    footer#kontakt .wrap {
+      max-width: 1200px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    footer#kontakt ul {
+      list-style: none;
+    }
+
+    footer#kontakt a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .fg {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .fl {
+      display: grid;
+      gap: 56px;
+    }
+
+    .fhero {
+      display: flex;
+      align-items: center;
+      gap: clamp(28px, 5vw, 72px);
+      padding-bottom: clamp(56px, 7vw, 90px);
+      margin-bottom: clamp(56px, 7vw, 90px);
+      position: relative;
+    }
+
+    .fhero::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 100vw;
+      height: 1px;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .fhero img {
+      width: clamp(96px, 10vw, 148px);
+      height: auto;
+      flex: none;
+      display: block;
+      object-fit: contain;
+    }
+
+    .fhero p {
+      font: 600 clamp(30px, 3.7vw, 56px)/1.08 var(--font-sans);
+      letter-spacing: -0.04em;
+      color: #fff;
+      margin: 0;
+    }
+
+    .fhero p em {
+      font-style: normal;
+      display: block;
+      color: var(--accent-light);
+    }
+
+    .fl .top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    .fl p,
+    .fl a,
+    .copy2 {
+      color: #a1a1a1;
+      font-size: 14.6px;
+      line-height: 1.8;
+    }
+
+    .flabel {
+      display: block;
+      white-space: nowrap;
+      font: 500 12.5px/1.6 var(--font-sans);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 20px;
+    }
+
+    .fl .faddr p {
+      font-size: 17px;
+      line-height: 1.75;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .fl .faddr p.fdesc {
+      margin-top: 18px;
+      max-width: 300px;
+      font-size: 14.6px;
+      color: #a1a1a1;
+    }
+
+    .fm {
+      justify-self: center;
+    }
+
+    .fm b {
+      display: block;
+      font: 500 16.7px/1.7 var(--font-sans);
+      color: #fff;
+      margin-bottom: 20px;
+      text-transform: capitalize;
+    }
+
+    .fm li {
+      margin-bottom: 10px;
+    }
+
+    .fm a:hover {
+      color: #fff;
+    }
+
+    .fr h3 {
+      font: 500 22px/1.4 var(--font-sans);
+      margin-bottom: 18px;
+      color: #fff;
+    }
+
+    .fr form {
+      position: relative;
+    }
+
+    .fr input {
+      width: 100%;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 0;
+      border-radius: 10px;
+      padding: 0 160px 0 28px;
+      font: 400 16px var(--font-sans);
+      color: #fff;
+      outline: none;
+    }
+
+    .fr input::placeholder {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .fr input:focus-visible {
+      outline: 2px solid var(--accent);
+    }
+
+    .btn-teal {
+      position: absolute;
+      right: 7px;
+      top: 8px;
+      bottom: 8px;
+      border: 0;
+      padding: 0 28px;
+      border-radius: 980px;
+      font: 600 15px var(--font-sans);
+      color: var(--navy);
+      background: var(--accent);
+      cursor: pointer;
+      transition: background 0.25s ease;
+    }
+
+    .btn-teal:hover {
+      background: var(--accent-light);
+    }
+
+    .fr-msg {
+      min-height: 20px;
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--accent-light);
+    }
+
+    .soc {
+      display: flex;
+      gap: 10px;
+      padding-block: 12px 0;
+    }
+
+    .soc a {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+    }
+
+    .soc svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .soc a:hover {
+      background: var(--accent);
+      color: var(--navy);
+      transform: translateY(-3px);
+    }
+
+    .copy2 {
+      margin-top: 56px;
+      padding: 24px 0 0;
+      position: relative;
+      text-align: center;
+    }
+
+    .copy2::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 100vw;
+      height: 1px;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    @media (max-width: 960px) {
+      .fg,
+      .fl .top {
+        grid-template-columns: 1fr;
+      }
+
+      .fg {
+        gap: 48px;
+      }
+
+      .fl {
+        display: contents;
+      }
+
+      .fm {
+        justify-self: start;
+      }
+
+      .fhero {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .fr {
+        order: 2;
+      }
+
+      .copy2 {
+        margin-top: 40px;
+      }
+
+      .fm a {
+        display: inline-block;
+        padding-block: 6px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .page-header-inner {
+        padding: 12px 16px 12px 76px;
+      }
+
+      .header-back-btn {
+        height: 38px;
+        padding: 0 16px;
+        font-size: 14px;
+      }
+
+      .ranking-section {
+        padding: 28px 0 32px;
+      }
+
+      .editorial-divider {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .chart-canvas-wrap {
+        height: 290px;
+      }
+
+      .sponsors-row {
+        gap: 28px;
+      }
+
+      .fr input {
+        padding: 0 132px 0 18px;
+        font-size: 15px;
+      }
+
+      .btn-teal {
+        padding: 0 18px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-in" viewBox="0 0 24 24"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.063 2.063 0 1 1 0-4.126 2.063 2.063 0 0 1 0 4.126zM7.119 20.452H3.555V9h3.564v11.452z"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.6" cy="6.4" r="1.25" fill="currentColor"/></symbol>
+</svg>
+
+  <header class="page-header">
+    <div class="page-header-inner">
+      <a class="header-back-btn" href="index.html" data-exit-back aria-label="Nazad na početnu">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Nazad</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="ranking-section">
+      <div class="container">
+        <div class="ranking-header">
+          <h1 class="ranking-title">Rang lista timova</h1>
+          <div class="date-label" id="date-badge">Stanje na dan 17. dec 2026.</div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 84px;">#</th>
+                <th>Tim</th>
+                <th class="num">Vrednost</th>
+                <th class="num">Prinos</th>
+                <th class="num">Naspram S&amp;P</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="chart-section" id="grafikon">
+      <div class="container">
+        <div class="chart-header">
+          <h2 class="chart-title">Kretanje portfolija</h2>
+          <div class="select-wrap">
+            <label for="team-select" class="select-label">Izaberi tim:</label>
+            <select id="team-select" class="team-select" aria-label="Izaberi tim za prikaz na grafikonu"></select>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-canvas-wrap">
+            <canvas id="portfolioChart"></canvas>
+          </div>
+
+          <div class="chart-legend-row">
+            <div class="legend-group">
+              <span class="legend-item">
+                <span class="legend-line-solid"></span>
+                <span id="legend-team-name">Mean Reversion</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-line-dashed"></span>
+                <span>S&amp;P 500 (benchmark)</span>
+              </span>
+            </div>
+            <span>Početni kapital: <strong>1.000.000 USD</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="editorial-section" id="pravila">
+      <div class="container">
+        <div class="editorial-divider">
+          <h2 class="editorial-heading">Pravila</h2>
+          <div class="rules-list">
+            <div class="rule-item">
+              <h3>Isti start</h3>
+              <p>Svaki tim dobija IBKR paper nalog sa 1.000.000 USD. Računa se ukupna vrednost naloga, sa gotovinom.</p>
+            </div>
+            <div class="rule-item">
+              <h3>Prinos</h3>
+              <p>(vrednost naloga &minus; 1.000.000) / 1.000.000. Razlika naspram S&amp;P 500 je prinos tima minus prinos indeksa za isti period, u procentnim poenima.</p>
+            </div>
+            <div class="rule-item">
+              <h3>Ažuriranje</h3>
+              <p>Jednom nedeljno, posle zatvaranja američke berze.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="editorial-section" id="sponzori">
+      <div class="container">
+        <div class="editorial-divider">
+          <h2 class="editorial-heading">Sponzori</h2>
+          <div class="sponsors-row">
+            <div class="sponsor-mondelez">
+              Mondelēz
+              <span>International</span>
+            </div>
+            <div class="sponsor-milford">MILFORD</div>
+            <div class="sponsor-grafix">
+              <span class="sponsor-grafix-mark">G</span>
+              <span>GRAFIX</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="kontakt">
+    <div class="wrap fhero">
+      <a href="#top" aria-label="Na vrh">
+        <img
+          decoding="async"
+          src="investicioni-klub/assets/brend/logo-icon.png"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='assets/brend/logo-icon.png';}"
+          width="400"
+          height="400"
+          loading="lazy"
+          alt="Investicioni klub studenata FON-a"
+        >
+      </a>
+      <p>Razmišljaj dugoročno. <em>Razumi tržišta.</em></p>
+    </div>
+
+    <div class="wrap fg">
+      <div class="fl">
+        <div class="top">
+          <div class="faddr">
+            <span class="flabel">Investicioni klub studenata FON-a</span>
+            <p>Fakultet organizacionih nauka<br>Jove Ilića 154, 11000 Beograd</p>
+            <p class="fdesc">Zajednica studenata FON-a koji uče da razmišljaju dugoročno.</p>
+          </div>
+          <nav class="fm" aria-label="Meni">
+            <b>Meni</b>
+            <ul>
+              <li><a href="https://investicioniklub.rs/#o-klubu">O klubu</a></li>
+              <li><a href="https://investicioniklub.rs/#aktivnosti">Projekti</a></li>
+              <li><a href="https://investicioniklub.rs/#tim">Tim</a></li>
+              <li><a href="https://investicioniklub.rs/#edukacija">Edukacija</a></li>
+              <li><a href="https://investicioniklub.rs/#kontakt">Kontakt</a></li>
+              <li><a href="#">Blog</a></li>
+            </ul>
+          </nav>
+        </div>
+      </div>
+
+      <div class="fr">
+        <h3>Obavesti me kad počnu prijave</h3>
+        <form id="newsletter" novalidate>
+          <input type="email" id="newsletter-email" placeholder="Upiši email" aria-label="Upiši email" required />
+          <button type="submit" class="btn-teal">Prijavi me</button>
+        </form>
+        <p class="fr-msg" id="newsletter-msg" role="status" aria-live="polite"></p>
+        <div class="soc">
+          <a href="https://www.instagram.com/ikstudenatafona/" target="_blank" rel="noopener" aria-label="Instagram"><svg><use href="#i-ig"/></svg></a>
+          <a href="https://www.linkedin.com/company/investicioni-klub-studenata-fona" target="_blank" rel="noopener" aria-label="LinkedIn"><svg><use href="#i-in"/></svg></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <p class="copy2">© 2026 Investicioni klub studenata FON-a</p>
+    </div>
+  </footer>
+
+  <script>
+   const FALLBACK_DATA = {
+      poslednjeAzuriranje: '17. dec 2026.',
+      meseci: ['Dec 2026', 'Jan 2027', 'Feb 2027', 'Mar 2027', 'Apr 2027', 'Maj 2027', 'Jun 2027'],
+      pocetniKapital: 1000000,
+      sp500: {
+        naziv: 'S&P 500',
+        prinosi: [0.0, 0.35, 0.65, 0.25, 0.6, 0.9, 1.10]
+      },
+      timovi: [
+        {
+          id: 'plutus-capital',
+          naziv: 'PLUTUS Capital',
+          promenaRanga: 0,
+          vrednost: 1000000,
+          prinosUkupno: 0.0,
+          naspramSp: 0.0,
+          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        },
+        {
+          id: 'bankruptmanagers',
+          naziv: 'BankruptManagers',
+          promenaRanga: 0,
+          vrednost: 1000000,
+          prinosUkupno: 0.0,
+          naspramSp: 0.0,
+          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        },
+        {
+          id: 'big-honey',
+          naziv: 'Big Honey',
+          promenaRanga: 0,
+          vrednost: 1000000,
+          prinosUkupno: 0.0,
+          naspramSp: 0.0,
+          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        },
+        {
+          id: 'baba-vanga-capital',
+          naziv: 'Baba Vanga Capital',
+          promenaRanga: 0,
+          vrednost: 1000000,
+          prinosUkupno: 0.0,
+          naspramSp: 0.0,
+          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        },
+        {
+          id: 'stonks',
+          naziv: 'Stonks',
+          promenaRanga: 0,
+          vrednost: 1000000,
+          prinosUkupno: 0.0,
+          naspramSp: 0.0,
+          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        },
+        {
+          id: 'nevesinjska-puska',
+          naziv: 'Nevesinjska puška',
+          promenaRanga: 0,
+          vrednost: 1000000,
+          prinosUkupno: 0.0,
+          naspramSp: 0.0,
+          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        },
+        {
+          id: 'snc-invest-sve-na-crveno',
+          naziv: 'SNC Invest (Sve Na Crveno)',
+          promenaRanga: 0,
+          vrednost: 1000000,
+          prinosUkupno: 0.0,
+          naspramSp: 0.0,
+          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        },
+        {
+          id: 'moneyfast',
+          naziv: 'MoneyFast',
+          promenaRanga: 0,
+          vrednost: 1000000,
+          prinosUkupno: 0.0,
+          naspramSp: 0.0,
+          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        },
+        {
+          id: 'tim11',
+          naziv: 'Tim11',
+          promenaRanga: 0,
+          vrednost: 1000000,
+          prinosUkupno: 0.0,
+          naspramSp: 0.0,
+          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        },
+        {
+          id: 'yield-hunters',
+          naziv: 'Yield Hunters',
+          promenaRanga: 0,
+          vrednost: 1000000,
+          prinosUkupno: 0.0,
+          naspramSp: 0.0,
+          prinosi: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        }
+      ]
+    };
+
+    let appData = null;
+    let portfolioChart = null;
+    let selectedTeamId = null;
+
+    function fmtPct(v) {
+      return `${v >= 0 ? '+' : ''}${v.toFixed(2).replace('.', ',')} %`;
+    }
+
+    function fmtPp(v) {
+      return `${v >= 0 ? '+' : ''}${v.toFixed(2).replace('.', ',')} pp`;
+    }
+
+    function fmtUsd(v) {
+      const formatted = new Intl.NumberFormat('de-DE', {
+        maximumFractionDigits: 0
+      }).format(Math.round(v));
+      return `${formatted} USD`;
+    }
+
+    function renderLeaderboard(sortedTeams) {
+      const tbody = document.getElementById('leaderboard-body');
+      const baseCap = appData.pocetniKapital || 1000000;
+      const spLast = appData.sp500.prinosi[appData.sp500.prinosi.length - 1] ?? 0;
+
+      tbody.innerHTML = sortedTeams
+        .map((team, idx) => {
+          const rank = idx + 1;
+          const totalPct =
+            typeof team.prinosUkupno === 'number'
+              ? team.prinosUkupno
+              : (team.prinosi[team.prinosi.length - 1] ?? 0);
+          const valueUsd =
+            typeof team.vrednost === 'number'
+              ? team.vrednost
+              : baseCap * (1 + totalPct / 100);
+          const vsSp =
+            typeof team.naspramSp === 'number'
+              ? team.naspramSp
+              : totalPct - spLast;
+          const isActive = team.id === selectedTeamId;
+
+          let deltaHtml = '';
+          if (team.promenaRanga > 0) {
+            deltaHtml = `<span class="rank-delta up" title="Napredak za ${team.promenaRanga}">&#9650;${team.promenaRanga}</span>`;
+          } else if (team.promenaRanga < 0) {
+            deltaHtml = `<span class="rank-delta down" title="Pad za ${Math.abs(team.promenaRanga)}">&#9660;${Math.abs(team.promenaRanga)}</span>`;
+          }
+
+          return `
+            <tr class="team-row ${isActive ? 'active-row' : ''}" data-team-id="${team.id}">
+              <td>
+                <div class="rank-cell">
+                  <span class="rank-num">${rank}</span>
+                  ${deltaHtml}
+                </div>
+              </td>
+              <td>
+                <div class="team-name ${rank === 1 ? 'leader-name' : ''}">${team.naziv}</div>
+              </td>
+              <td class="num">${fmtUsd(valueUsd)}</td>
+              <td class="num ${totalPct >= 0 ? 'val-pos' : 'val-neg'}">${fmtPct(totalPct)}</td>
+              <td class="num ${vsSp >= 0 ? 'val-pos' : 'val-neg'}">${fmtPp(vsSp)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      tbody.querySelectorAll('tr.team-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const id = row.getAttribute('data-team-id');
+          selectTeam(id);
+          document.getElementById('grafikon').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+    }
+
+    function populateSelect(sortedTeams) {
+      const select = document.getElementById('team-select');
+      select.innerHTML = sortedTeams
+        .map((team) => `<option value="${team.id}">${team.naziv}</option>`)
+        .join('');
+
+      select.addEventListener('change', (event) => {
+        selectTeam(event.target.value);
+      });
+    }
+
+    function renderChart(team) {
+      const ctx = document.getElementById('portfolioChart').getContext('2d');
+      document.getElementById('legend-team-name').textContent = team.naziv;
+
+      if (portfolioChart) {
+        portfolioChart.data.labels = appData.meseci;
+        portfolioChart.data.datasets[0].label = team.naziv;
+        portfolioChart.data.datasets[0].data = team.prinosi;
+        portfolioChart.data.datasets[1].data = appData.sp500.prinosi;
+        portfolioChart.update();
+        return;
+      }
+
+      portfolioChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: appData.meseci,
+          datasets: [
+            {
+              label: team.naziv,
+              data: team.prinosi,
+              borderColor: '#2d6a4f',
+              backgroundColor: 'rgba(45, 106, 79, 0.08)',
+              borderWidth: 2.5,
+              tension: 0.25,
+              fill: true,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#2d6a4f',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 1.5
+            },
+            {
+              label: 'S&P 500',
+              data: appData.sp500.prinosi,
+              borderColor: '#6b6b76',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderDash: [6, 5],
+              tension: 0.25,
+              fill: false,
+              pointRadius: 3,
+              pointHoverRadius: 5,
+              pointBackgroundColor: '#6b6b76',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: '#00001d',
+              titleFont: { family: 'Inter, sans-serif', size: 12, weight: '500' },
+              bodyFont: { family: 'Inter, sans-serif', size: 12 },
+              padding: 12,
+              cornerRadius: 8,
+              callbacks: {
+                label(context) {
+                  const val = context.parsed.y;
+                  return `${context.dataset.label}: ${fmtPct(val)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                display: false
+              },
+              border: {
+                color: '#d8d5cc'
+              },
+              ticks: {
+                color: '#6b6b76',
+                font: { family: 'Inter, sans-serif', size: 12 }
+              }
+            },
+            y: {
+              grid: {
+                color: '#ebe8df'
+              },
+              border: {
+                display: false
+              },
+              ticks: {
+                color: '#6b6b76',
+                font: { family: 'Inter, sans-serif', size: 12 },
+                callback(value) {
+                  return `${value >= 0 ? '+' : ''}${String(value).replace('.', ',')} %`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function selectTeam(teamId) {
+      const team = appData.timovi.find((t) => t.id === teamId) || appData.timovi[0];
+      selectedTeamId = team.id;
+
+      const select = document.getElementById('team-select');
+      if (select.value !== team.id) {
+        select.value = team.id;
+      }
+
+      document.querySelectorAll('tbody tr.team-row').forEach((row) => {
+        row.classList.toggle('active-row', row.getAttribute('data-team-id') === team.id);
+      });
+
+      renderChart(team);
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch('./podaci.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Nije moguće učitati podaci.json');
+        const json = await res.json();
+        if (!json || !Array.isArray(json.timovi) || json.timovi.length === 0) {
+          throw new Error('Nevažeća struktura podataka');
+        }
+        return json;
+      } catch (_err) {
+        return FALLBACK_DATA;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const exitBtn = document.querySelector('[data-exit-back]');
+      if (exitBtn) {
+        exitBtn.addEventListener('click', (e) => {
+          const sameOriginRef = document.referrer && new URL(document.referrer).origin === window.location.origin;
+          if (window.history.length > 1 && sameOriginRef) {
+            e.preventDefault();
+            window.history.back();
+          }
+        });
+      }
+
+      const nlForm = document.getElementById('newsletter');
+      const nlInput = document.getElementById('newsletter-email');
+      const nlMsg = document.getElementById('newsletter-msg');
+      if (nlForm && nlInput && nlMsg) {
+        nlForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = nlInput.value.trim();
+          if (!val || !val.includes('@')) {
+            nlMsg.textContent = 'Unesi ispravnu email adresu.';
+            return;
+          }
+          nlMsg.textContent = 'Sačuvano — obavestićemo te kad počnu prijave.';
+          nlInput.value = '';
+        });
+      }
+
+      appData = await loadData();
+
+      if (appData.poslednjeAzuriranje) {
+        document.getElementById('date-badge').textContent = `Stanje na dan ${appData.poslednjeAzuriranje}`;
+      }
+
+      const sortedTeams = [...appData.timovi].sort((a, b) => {
+        const aRet = typeof a.prinosUkupno === 'number' ? a.prinosUkupno : (a.prinosi[a.prinosi.length - 1] ?? 0);
+        const bRet = typeof b.prinosUkupno === 'number' ? b.prinosUkupno : (b.prinosi[b.prinosi.length - 1] ?? 0);
+        return bRet - aRet;
+      });
+
+      selectedTeamId = sortedTeams[0].id;
+      populateSelect(sortedTeams);
+      renderLeaderboard(sortedTeams);
+      renderChart(sortedTeams[0]);
+    });
+  </script>
+</body>
+</html>
