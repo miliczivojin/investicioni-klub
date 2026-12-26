@@ -724,7 +724,7 @@
       <div class="container">
         <div class="ranking-header">
           <h1 class="ranking-title">Rang lista timova</h1>
-          <div class="date-label" id="date-badge">Stanje na dan 17. dec 2026.</div>
+          <div class="date-label" id="date-badge">Stanje na dan 31. dec 2026.</div>
         </div>
 
         <div class="table-wrap">
@@ -769,7 +769,7 @@
                 <span>S&amp;P 500 (benchmark)</span>
               </span>
             </div>
-            <span>Početni kapital: <strong>1.000.000 USD</strong></span>
+            <span>Stanje: <strong id="legend-team-value">1.000.000 USD</strong></span>
           </div>
         </div>
       </div>
@@ -860,7 +860,7 @@
    const FALLBACK_DATA = {
       // Grafikon ide od 18. decembra do poslednjeg unetog datuma.
       // Novi unos: dodaj datum u 'datumi' i po jednu vrednost na kraj niza 'prinosi' kod S&P 500 i svih timova.
-      poslednjeAzuriranje: '18. dec 2026.',
+      poslednjeAzuriranje: '31. dec 2026.',
       datumi: ['18. dec'],
       pocetniKapital: 1000000,
       sp500: {
@@ -980,6 +980,17 @@
       return `${formatted} USD`;
     }
 
+    // Trenutna vrednost portfolija tima (isti obračun za rang listu i za stanje ispod grafikona)
+    function teamValue(team) {
+      if (typeof team.vrednost === 'number') return team.vrednost;
+      const baseCap = appData.pocetniKapital || 1000000;
+      const totalPct =
+        typeof team.prinosUkupno === 'number'
+          ? team.prinosUkupno
+          : (team.prinosi[team.prinosi.length - 1] ?? 0);
+      return baseCap * (1 + totalPct / 100);
+    }
+
     function renderLeaderboard(sortedTeams) {
       const tbody = document.getElementById('leaderboard-body');
       const baseCap = appData.pocetniKapital || 1000000;
@@ -1061,6 +1072,7 @@
     function renderChart(team) {
       const ctx = document.getElementById('portfolioChart').getContext('2d');
       document.getElementById('legend-team-name').textContent = team.naziv;
+      document.getElementById('legend-team-value').textContent = fmtUsd(teamValue(team));
 
       const series = chartSeries(team);
       if (portfolioChart) {
