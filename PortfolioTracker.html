@@ -402,10 +402,7 @@
     }
 
     .editorial-divider {
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 32px;
-      align-items: start;
+      display: block;
     }
 
     .editorial-heading {
@@ -415,27 +412,34 @@
       letter-spacing: -0.03em;
       color: var(--text-primary);
       line-height: 1.15;
+      margin-bottom: 24px;
     }
 
     .rules-list {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-      max-width: 560px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .rule-item {
+      background-color: #ffffff;
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 24px 22px;
     }
 
     .rule-item h3 {
       font-family: var(--font-sans);
-      font-size: 0.88rem;
+      font-size: 1rem;
       font-weight: 600;
       color: var(--text-primary);
-      margin-bottom: 4px;
+      margin-bottom: 8px;
     }
 
     .rule-item p {
-      font-size: 0.88rem;
+      font-size: 0.92rem;
       color: var(--text-muted);
-      line-height: 1.55;
+      line-height: 1.6;
     }
 
     /* 5. Footer - identicno aplikaciji organizacije */
@@ -674,6 +678,13 @@
       background: rgba(255, 255, 255, 0.1);
     }
 
+    @media (max-width: 900px) {
+      .rules-list {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
     @media (max-width: 960px) {
       .fg,
       .fl .top {
@@ -729,9 +740,9 @@
         padding: 28px 0 32px;
       }
 
-      .editorial-divider {
+      .rules-list {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 12px;
       }
 
       .chart-canvas-wrap {
@@ -749,6 +760,20 @@
       }
     }
   </style>
+  <script>
+    // Stranica se uvek otvara od vrha: pregledač ne sme da vrati staru poziciju (npr. dno) kad se dođe sa početne
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    (function () {
+      function toTop() {
+        if (location.hash) return;
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
+      toTop();
+      window.addEventListener('DOMContentLoaded', toTop);
+      window.addEventListener('load', toTop);
+      window.addEventListener('pageshow', toTop);
+    })();
+  </script>
 </head>
 <body id="top">
 
