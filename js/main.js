@@ -29,7 +29,6 @@ var GALLERY = [
   { src: "assets/galerija/05.jpg", alt: "Pokloni za naše goste iz Eclectica Capitala, Nikolu Stakića i Ognjena Kapora" },
   { src: "assets/galerija/02.jpg", alt: "Predavanje osnivača Ličnih finansija Đorđa Ostojića na Investicionoj akademiji" },
   { src: "assets/galerija/06.jpg", alt: "Naš gost iznenađenja Ilija Protić, CFA" },
-  { src: "assets/galerija/07.jpg", alt: "Naš predsednik u poseti Njujorku" },
   { src: "assets/galerija/08.jpg", alt: "Atmosfera na Investicionoj akademiji" },
   { src: "assets/galerija/09.jpg", alt: "Osveženje za učesnike Investicione akademije" },
   { src: "assets/galerija/10.jpg", alt: "Svečano zatvaranje Investicione akademije" },
