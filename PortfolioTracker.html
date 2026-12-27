@@ -1104,6 +1104,19 @@
 
       portfolioChart = new Chart(ctx, {
         type: 'line',
+        plugins: [{
+          id: 'keepTooltipOnTap',
+          // dodir na sam tooltip ga ne zatvara
+          beforeEvent(chart, args) {
+            const tip = chart.tooltip;
+            const e = args.event;
+            if (!tip || !tip.opacity || !tip.getActiveElements().length) return;
+            if (e.type === 'mouseout') return;
+            if (e.x >= tip.x && e.x <= tip.x + tip.width && e.y >= tip.y && e.y <= tip.y + tip.height) {
+              return false;
+            }
+          }
+        }],
         data: {
           labels: series.labels,
           datasets: [
@@ -1144,9 +1157,13 @@
           layout: {
             padding: { left: 4, right: 6 }
           },
+          // Tooltip se otvara samo dodirom/prelaskom preko tačke (sa većom zonom dodira), a zatvara dodirom bilo gde drugde
           interaction: {
             mode: 'index',
-            intersect: false
+            intersect: true
+          },
+          elements: {
+            point: { hitRadius: 20, hoverRadius: 6 }
           },
           plugins: {
             legend: {
@@ -1221,7 +1238,7 @@
       renderChart(team);
     }
 
-    // Na dodir tooltip ostaje otvoren dok se ne klikne van tačke: sakrij ga kad se dodirne bilo šta van tačke grafikona
+    // Dodir van grafikona zatvara tooltip (Chart.js ga sam zatvara samo kad miš napusti platno)
     function hideChartTooltip() {
       if (!portfolioChart) return;
       portfolioChart.setActiveElements([]);
@@ -1230,21 +1247,7 @@
     }
 
     document.addEventListener('pointerdown', (e) => {
-      if (!portfolioChart || e.pointerType === 'mouse') return;
-      if (e.target !== portfolioChart.canvas) {
-        hideChartTooltip();
-        return;
-      }
-      // dodir unutar grafikona, ali ne na tački: zatvori tooltip (posle Chart.js obrade događaja)
-      const x = e.clientX, y = e.clientY;
-      setTimeout(() => {
-        const rect = portfolioChart.canvas.getBoundingClientRect();
-        const cx = x - rect.left, cy = y - rect.top;
-        const near = portfolioChart.data.datasets.some((_, i) =>
-          portfolioChart.getDatasetMeta(i).data.some((pt) => Math.hypot(pt.x - cx, pt.y - cy) <= 22)
-        );
-        if (!near) hideChartTooltip();
-      }, 60);
+      if (portfolioChart && e.target !== portfolioChart.canvas) hideChartTooltip();
     }, { passive: true });
 
     // Kad se Inter učita, osveži raspored grafikona da se širina oznaka na y-osi izmeri sa pravim fontom
