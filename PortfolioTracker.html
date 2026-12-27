@@ -77,9 +77,9 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background-color: rgba(248, 247, 243, 0.92);
+      background-color: rgba(0, 0, 29, 0.96);
       backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(216, 213, 204, 0.55);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
     }
 
     .page-header-inner {
@@ -89,7 +89,20 @@
       padding: 14px 24px;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .header-logo img {
+      display: block;
+      height: 38px;
+      width: auto;
     }
 
     .header-back-btn {
@@ -101,8 +114,8 @@
       padding: 0 20px;
       border-radius: 980px;
       background: transparent;
-      border: 1.5px solid rgba(0, 0, 29, 0.22);
-      color: var(--navy);
+      border: 1.5px solid rgba(255, 255, 255, 0.38);
+      color: #fff;
       font: 600 14.5px/1 var(--font-sans);
       text-decoration: none;
       flex-shrink: 0;
@@ -110,18 +123,16 @@
     }
 
     .header-back-btn:hover {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.6);
     }
 
     .header-back-btn:active {
       transform: scale(0.97);
-      background: var(--accent);
-      border-color: var(--accent);
     }
 
     .header-back-btn:focus-visible {
-      outline: 2px solid var(--navy);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
@@ -685,6 +696,10 @@
         padding: 12px 24px;
       }
 
+      .header-logo img {
+        height: 30px;
+      }
+
       .header-back-btn {
         height: 38px;
         padding: 0 16px;
@@ -730,6 +745,9 @@
           <path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <span>Nazad</span>
+      </a>
+      <a class="header-logo" href="index.html" aria-label="Investicioni klub studenata FON-a">
+        <img src="assets/brend/logo-nav.svg" width="425" height="118" alt="Investicioni klub studenata FON-a" />
       </a>
     </div>
   </header>
